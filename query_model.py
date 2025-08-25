@@ -11,12 +11,13 @@ def get_cli() -> argparse.ArgumentParser:
     """Set up and return the command line argument parser."""
     parser = argparse.ArgumentParser(description="Prompt LLMs")
     parser.add_argument("--temperature", type=float, default=1., help="Temperature for LLM decoding.")
-    parser.add_argument("--model", type=str, required=True, help="Model name for litellm")
+    parser.add_argument("--model", type=str, required=True, help="Model name to query")
+    parser.add_argument("--context_length", type=int, default=8192, help="Context length.")
 
     return parser
 
-def format_prompt(prompt: str) -> list[dict[str, str]]:
-    return [{"role": "user", "content": prompt}]
+def format_prompt(prompt: str, history: str) -> list[dict[str, str]]:
+    return [{"role": "user", "content": history + prompt}]
 
 
 def query_model(
@@ -42,10 +43,12 @@ def main():
 
     parser = get_cli()
     args = parser.parse_args()
+    history = ""
     while True:
         prompt = input("Prompt: ")
-        prompt = format_prompt(prompt)
-        response = query_model(prompt, args.model, args)
+        prompt_formatted = format_prompt(prompt, history)
+        response = query_model(prompt_formatted, args.model, args)
+        history = (history + prompt + response)[-args.context_length:]
         print(f"A: {response}".format(response))
 
 if __name__ == "__main__":
