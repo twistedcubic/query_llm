@@ -49,7 +49,7 @@ def main():
         prompt_formatted = format_prompt(prompt, history)
         response = query_model(prompt_formatted, args.model, args)
         history = (history + prompt + response)[-args.context_length:]
-        print(f"A: {response}".format(response))
+        print(response)
 
 if __name__ == "__main__":
     main()
